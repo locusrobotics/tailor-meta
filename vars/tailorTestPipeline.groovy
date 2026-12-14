@@ -215,7 +215,12 @@ def call(Map args) {
                                           "-DCMAKE_CXX_STANDARD='17' -DCMAKE_CXX_STANDARD_REQUIRED='ON' " +
                                           "-DCMAKE_CXX_EXTENSIONS='ON' -DCMAKE_CXX_COMPILER_LAUNCHER=ccache"
 
-                  test_image.inside("-v $HOME/tailor/ccache:/ccache") {
+                  // FUSE access lets packages run filesystem-backed integration tests. Docker's
+                  // default AppArmor profile blocks mount(2) even with CAP_SYS_ADMIN.
+                  def test_docker_args = "-v $HOME/tailor/ccache:/ccache " +
+                                         "--device /dev/fuse --cap-add SYS_ADMIN --security-opt apparmor:unconfined"
+
+                  test_image.inside(test_docker_args) {
                     dir(repository_dir){
                       echo('↓↓↓ PRE-COMMIT OUTPUT ↓↓↓')
                       warnError('Pre-commit errors detected'){
