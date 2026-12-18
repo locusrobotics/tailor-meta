@@ -31,7 +31,9 @@ tailorTestPipeline(
   // Master or release branch associated with this track
   source_branch: '{{ source_branch }}',
   // Docker registry where test image is stored
-  docker_registry: '{{ docker_registry }}'
+  docker_registry: '{{ docker_registry }}'{% if enable_fuse %},
+  // Allow FUSE mounts inside the test container
+  enable_fuse: true{% endif %}
 )
 
 """
@@ -45,6 +47,9 @@ def create_pipelines(rosdistro_index: pathlib.Path, recipes: Mapping[str, Any], 
     common_options = recipes['common']
 
     all_distros = [distro for distros in recipes['os'].values() for distro in distros]
+
+    # Repositories whose tests need FUSE inside the test container (elevated container privileges).
+    fuse_enabled_repos = set(common_options.get('fuse_enabled_repositories', ['warpgate']))
 
     jenkins_jobs = []
 
@@ -81,6 +86,7 @@ def create_pipelines(rosdistro_index: pathlib.Path, recipes: Mapping[str, Any], 
                 'release_label': release_label,
                 'distributions': allowed_distros,
                 'docker_registry': common_options['docker_registry'],
+                'enable_fuse': repo_name in fuse_enabled_repos,
             }
 
             new_jenkinsfile = Environment(loader=BaseLoader()).from_string(JENKINSFILE_TEMPLATE).render(**context)
