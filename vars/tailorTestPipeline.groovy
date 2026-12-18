@@ -9,6 +9,8 @@ def call(Map args) {
   String tailor_meta = args.get('tailor_meta')
   String source_branch = args.get('source_branch')
   String docker_registry = args.get('docker_registry')
+  // Optional argument: grant the test container FUSE access
+  boolean enable_fuse = args.containsKey('enable_fuse') ? args['enable_fuse'] : false
 
   def recipes_yaml = 'rosdistro/config/recipes.yaml'
   def rosdistro_index = 'rosdistro/rosdistro/index.yaml'
@@ -215,10 +217,12 @@ def call(Map args) {
                                           "-DCMAKE_CXX_STANDARD='17' -DCMAKE_CXX_STANDARD_REQUIRED='ON' " +
                                           "-DCMAKE_CXX_EXTENSIONS='ON' -DCMAKE_CXX_COMPILER_LAUNCHER=ccache"
 
-                  // FUSE access lets packages run filesystem-backed integration tests. Docker's
-                  // default AppArmor profile blocks mount(2) even with CAP_SYS_ADMIN.
-                  def test_docker_args = "-v $HOME/tailor/ccache:/ccache " +
-                                         "--device /dev/fuse --cap-add SYS_ADMIN --security-opt apparmor:unconfined"
+                  def test_docker_args = "-v $HOME/tailor/ccache:/ccache"
+                  if (enable_fuse) {
+                    // FUSE access lets packages run filesystem-backed integration tests. Docker's
+                    // default AppArmor profile blocks mount(2) even with CAP_SYS_ADMIN.
+                    test_docker_args += " --device /dev/fuse --cap-add SYS_ADMIN --security-opt apparmor:unconfined"
+                  }
 
                   test_image.inside(test_docker_args) {
                     dir(repository_dir){
