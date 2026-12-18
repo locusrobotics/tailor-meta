@@ -234,7 +234,10 @@ def call(Map args) {
                     }
 
                     echo('↓↓↓ TEST OUTPUT ↓↓↓')
+                    // docker.inside() bypasses the image entrypoint, so source the Locus
+                    // environment (e.g. /etc/locus/setup.d/10-rust.bash) explicitly.
                     sh("""#!/bin/bash
+                      source /etc/locus/setup.bash &&
                       source \$BUNDLE_ROOT/$rosdistro_name/setup.bash &&
                       rosdep install --from-paths ${repository_dir} --ignore-src -y &&
                       colcon build $colcon_path_args $colcon_build_args &&
