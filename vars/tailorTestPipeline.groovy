@@ -28,6 +28,7 @@ def call(Map args) {
 
     options {
       timestamps()
+      timeout(time: 2, unit: 'HOURS')
     }
 
     stages {
