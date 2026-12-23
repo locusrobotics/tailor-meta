@@ -208,7 +208,7 @@ def call(Map args) {
                   def test_image = docker.image(testImage(distribution))
                   docker.withRegistry(docker_registry, docker_credentials) { test_image.pull() }
 
-                  def colcon_path_args = "--merge-install --base-paths ${repository_dir} --test-result-base test_results"
+                  def colcon_path_args = "--merge-install --base-paths ${repository_dir} --build-base /tmp/build --test-result-base test_results"
 
                   // TODO(pbovbel) pull from last rosdistro build artifact? or from s3?
                   def colcon_build_args = "--cmake-args -DCMAKE_CXX_FLAGS='-g -O3 -fext-numeric-literals -march=haswell -DBOOST_BIND_GLOBAL_PLACEHOLDERS -DBOOST_ALLOW_DEPRECATED_HEADERS' " +
